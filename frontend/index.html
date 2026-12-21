@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Защищённое хранилище корпоративных документов">
+  <title>Корпоративная библиотека</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">DOCUMENT MANAGEMENT</p><h1>Корпоративная библиотека</h1></div>
+      <button id="login" type="button">Войти через Keycloak</button>
+    </header>
+    <section class="panel">
+      <div class="toolbar"><p id="profile">Не выполнен вход</p><button id="logout" type="button" class="secondary" hidden>Выйти</button></div>
+      <div class="search-row"><input id="search" type="search" placeholder="Поиск по названию документа" aria-label="Поиск"><button id="refresh" type="button" class="secondary">Обновить</button></div>
+      <form id="upload" class="upload-form">
+        <h2>Добавить документ</h2>
+        <label>Название<input id="title" name="title" maxlength="250" required></label>
+        <label>Доступ<select id="visibility" name="visibility"><option value="private">Личный</option><option value="shared">Общий</option></select></label>
+        <label>Файл<input id="file" name="file" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.docx" required></label>
+        <button type="submit">Загрузить документ</button>
+      </form>
+      <div class="section-heading"><h2>Документы</h2><button id="audit-button" type="button" class="secondary" hidden>Журнал аудита</button></div>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div id="documents" class="documents"></div>
+      <div id="audit" class="audit" hidden></div>
+    </section>
+    <footer>Доступ к документам проверяется сервером. Файлы хранятся отдельно от метаданных.</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

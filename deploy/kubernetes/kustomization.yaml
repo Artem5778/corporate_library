@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: corporate-library
+resources:
+  - namespace.yaml
+  - config.yaml
+  - postgres-init.yaml
+  - postgres.yaml
+  - minio.yaml
+  - keycloak.yaml
+  - backend.yaml
+  - nginx.yaml
+configMapGenerator:
+  - name: realm-import
+    files:
+      - keycloak/realm-export.json
+  - name: frontend-files
+    files:
+      - frontend/index.html
+      - frontend/app.js
+      - frontend/style.css

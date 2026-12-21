@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: nginx-config, namespace: corporate-library}
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      root /usr/share/nginx/html;
+      index index.html;
+      client_max_body_size 55m;
+      location /auth/ { proxy_pass http://keycloak:8080/auth/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+      location /api/ { proxy_pass http://backend:8000/api/; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto; }
+      location / { try_files $uri $uri/ /index.html; }
+    }
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nginx, namespace: corporate-library}
+spec:
+  selector: {app: nginx}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nginx, namespace: corporate-library}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: nginx}}
+  template:
+    metadata: {labels: {app: nginx}}
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports: [{containerPort: 8080}]
+          volumeMounts:
+            - {name: web, mountPath: /usr/share/nginx/html, readOnly: true}
+            - {name: config, mountPath: /etc/nginx/conf.d, readOnly: true}
+      volumes:
+        - name: web
+          configMap: {name: frontend-files}
+        - name: config
+          configMap: {name: nginx-config}
